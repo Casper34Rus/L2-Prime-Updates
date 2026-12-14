@@ -1,0 +1,15 @@
+{
+    "version":  "1.04.1",
+    "files":  [
+                  {
+                      "path":  "system/Interface.xdat",
+                      "size":  3069821,
+                      "sha256":  "e822783464707d95534bb14fb2e80477f5b8e7454465b534ca6ee0baf3c263de"
+                  },
+                  {
+                      "path":  "system/questname-e.dat",
+                      "size":  386992,
+                      "sha256":  "c1a9f8f8a89c793479b429755bce02d778e0a75ea0ee66ad2e13caf5d03fa1a3"
+                  }
+              ]
+}

@@ -1,0 +1,43 @@
+name: Publish verified client release
+on:
+  push:
+    tags:
+      - "client-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          folder="release-${GITHUB_REF_NAME}"
+          test -d "$folder"
+          python3 - "$folder" <<'PY'
+          import json,hashlib,sys,pathlib
+          p=pathlib.Path(sys.argv[1])
+          manifest=json.loads((p/"manifest.json").read_text(encoding="utf-8-sig"))
+          files=manifest["files"]
+          assert files and len(files)<500
+          for f in files:
+              rel=f["path"]
+              assert rel.startswith("system/") and ".." not in rel
+              data=(p/rel.replace("/","--")).read_bytes()
+              assert len(data)==f["size"],rel
+              assert hashlib.sha256(data).hexdigest()==f["sha256"].lower(),rel
+          assert any(x.name.startswith("L2PrimeLauncher-v") and x.suffix==".zip" for x in p.iterdir())
+          print("VERIFIED_RELEASE_ASSETS",len(files))
+          PY
+      - name: Create GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          folder="release-${GITHUB_REF_NAME}"
+          gh release create "$GITHUB_REF_NAME" "$folder"/* --latest --title "L2 Prime ${GITHUB_REF_NAME}" --notes-file release-notes.md
